@@ -1,0 +1,12 @@
+{% extends 'pdf_app/base.html' %}
+{% block title %}Sign Up{% endblock %}
+{% block content %}
+<h1>Create your account</h1>
+<div class="table-wrapper" style="padding: 1rem;">
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="button">Sign Up</button>
+    </form>
+</div>
+{% endblock %} 

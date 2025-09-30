@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Error</title>
+    <style>
+        body { font-family: Arial; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .error { background: #f8d7da; color: #721c24; padding: 20px; border-radius: 5px; }
+        .button { background: #007cba; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div class="error">
+        <h1>❌ Conversion Error</h1>
+        <p>{{ error_message }}</p>
+        <p>This can happen when:</p>
+        <ul>
+            <li>The PDF contains only images (scanned documents)</li>
+            <li>The PDF has special formatting or encryption</li>
+            <li>The PDF contains non-standard characters</li>
+        </ul>
+    </div>
+    
+    {% if file %}
+        <p><a href="{% url 'options' file.id %}" class="button">← Back to File Options</a></p>
+        <p>Try using our <strong>Custom Service Request</strong> instead - our team can handle complex conversions manually!</p>
+    {% else %}
+        <p><a href="{% url 'home' %}" class="button">← Back to Home</a></p>
+    {% endif %}
+</body>
+</html>

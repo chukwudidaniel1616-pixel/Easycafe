@@ -1,0 +1,15 @@
+{% extends 'pdf_app/base.html' %}
+{% block title %}Merge PDFs{% endblock %}
+{% block content %}
+<h1>Merge PDF Files</h1>
+<div class="table-wrapper">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <p>Select multiple PDF files to merge:</p>
+        <input type="file" name="files" multiple accept=".pdf" required>
+        <br><br>
+        <button type="submit" class="button">Merge PDFs</button>
+    </form>
+</div>
+<p><a class="button button-secondary" href="{% url 'home' %}">← Back to Home</a></p>
+{% endblock %}

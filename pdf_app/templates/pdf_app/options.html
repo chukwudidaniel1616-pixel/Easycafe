@@ -1,0 +1,23 @@
+{% extends 'pdf_app/base.html' %}
+{% block title %}File Options{% endblock %}
+{% block content %}
+<h1>What would you like to do?</h1>
+<p>File: {{ file.original_name }}</p>
+
+<div class="table-wrapper" style="padding: 1rem;">
+    <h2>PDF Tools</h2>
+    <a href="{% url 'split' file.id %}" class="button">Split PDF</a>
+    <a href="{% url 'merge' %}" class="button">Merge PDFs</a>
+    {% if file.original_name|slice:"-4:" == ".pdf" %}
+        <a href="{% url 'pdf_to_doc' file.id %}" class="button">PDF to DOC</a>
+        <a href="{% url 'rotate' file.id %}" class="button">Rotate Pages</a>
+    {% endif %}
+    <a href="{% url 'img_to_pdf' %}" class="button">Images to PDF</a>
+</div>
+
+<div class="table-wrapper" style="padding: 1rem;">
+    <h2>Custom Service Request</h2>
+    <p>Need something special? Let our team help you!</p>
+    <a href="{% url 'service_request' file.id %}" class="button">Request Service</a>
+</div>
+{% endblock %}

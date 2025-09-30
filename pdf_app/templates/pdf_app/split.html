@@ -1,0 +1,17 @@
+{% extends 'pdf_app/base.html' %}
+{% block title %}Split PDF{% endblock %}
+{% block content %}
+<h1>Split PDF</h1>
+<p>File: {{ file.original_name }}</p>
+<div class="table-wrapper">
+    <form method="post">
+        {% csrf_token %}
+        <label>Start Page: <input type="number" name="start_page" min="1" value="1" required></label>
+        <br><br>
+        <label>End Page: <input type="number" name="end_page" min="1" value="1" required></label>
+        <br><br>
+        <button type="submit" class="button">Split PDF</button>
+    </form>
+</div>
+<p><a class="button button-secondary" href="{% url 'options' file.id %}">← Back to File Options</a></p>
+{% endblock %}

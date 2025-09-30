@@ -1,0 +1,8 @@
+{% extends 'pdf_app/base.html' %}
+{% block title %}Easecafe PDF Tools{% endblock %}
+{% block content %}
+<div style="background-image: url('{% if SITE_CFG and SITE_CFG.background_image %}{{ SITE_CFG.background_image.url }}{% endif %}'); background-size: cover; background-position: center; padding: 60px 20px; border-radius: 8px;">
+    <h1 style="color: white; text-shadow: 0 1px 2px rgba(0,0,0,0.4);">All-in-one PDF toolkit</h1>
+    <p style="color: #f9f7f4; text-shadow: 0 1px 2px rgba(0,0,0,0.3);">Upload, merge, split, convert, and rotate PDFs. Log in to get started.</p>
+</div>
+{% endblock %}

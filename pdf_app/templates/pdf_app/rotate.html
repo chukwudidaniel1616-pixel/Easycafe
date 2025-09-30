@@ -1,0 +1,21 @@
+{% extends 'pdf_app/base.html' %}
+{% block title %}Rotate Pages{% endblock %}
+{% block content %}
+<h1>Rotate PDF Pages</h1>
+<p>File: {{ file.original_name }}</p>
+<div class="table-wrapper">
+    <form method="post">
+        {% csrf_token %}
+        <label>Rotation:
+            <select name="rotation">
+                <option value="90">90°</option>
+                <option value="180">180°</option>
+                <option value="270">270°</option>
+            </select>
+        </label>
+        <br><br>
+        <button type="submit" class="button">Rotate</button>
+    </form>
+</div>
+<p><a class="button button-secondary" href="{% url 'options' file.id %}">← Back to File Options</a></p>
+{% endblock %} 

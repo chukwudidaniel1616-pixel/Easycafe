@@ -1,0 +1,71 @@
+{% extends 'pdf_app/base.html' %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<style>
+    .login-container {
+        max-width: 400px;
+        margin: 3rem auto;
+        background: #FFFEF7;
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(139, 69, 19, 0.1);
+        border: 1px solid rgba(139, 69, 19, 0.1);
+    }
+    .login-title {
+        text-align: center;
+        color: #704214;
+        font-size: 1.8rem;
+        margin-bottom: 1.5rem;
+        font-weight: 400;
+    }
+    .login-title::after {
+        content: '☕';
+        margin-left: 0.5rem;
+        opacity: 0.8;
+    }
+    .login-form input {
+        width: 100%;
+        padding: 0.8rem;
+        margin: 0.5rem 0;
+        border: 1px solid #D2B48C;
+        border-radius: 6px;
+        background: #FFF8DC;
+        font-family: inherit;
+    }
+    .login-form input:focus {
+        outline: none;
+        border-color: #CD853F;
+        background: #FFFEF7;
+    }
+    .login-form label {
+        color: #8B4513;
+        font-weight: 500;
+        font-size: 0.9rem;
+    }
+    .login-button {
+        width: 100%;
+        background: #CD853F;
+        color: #FFFEF7;
+        border: none;
+        padding: 1rem;
+        border-radius: 6px;
+        font-weight: 500;
+        margin-top: 1rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .login-button:hover {
+        background: #8B4513;
+        transform: translateY(-1px);
+    }
+</style>
+
+<div class="login-container">
+    <h1 class="login-title">Login</h1>
+    <form method="post" class="login-form">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="login-button">Login</button>
+    </form>
+</div>
+{% endblock %}

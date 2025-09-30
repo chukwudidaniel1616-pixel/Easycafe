@@ -1,0 +1,338 @@
+{% extends 'pdf_app/base.html' %}
+{% block title %}Service Request{% endblock %}
+{% block content %}
+<style>
+    :root {
+        --coffee-dark: #8B4513;
+        --coffee-medium: #CD853F;
+        --coffee-light: #DEB887;
+        --coffee-cream: #F5F5DC;
+        --coffee-milk: #FFF8DC;
+        --mocha: #A0522D;
+        --latte: #D2B48C;
+        --espresso: #704214;
+        --cream-white: #FFFEF7;
+        --soft-shadow: rgba(139, 69, 19, 0.1);
+    }
+
+    body {
+        background: linear-gradient(135deg, var(--cream-white) 0%, var(--coffee-milk) 100%);
+        font-family: 'Georgia', 'Times New Roman', serif;
+        min-height: 100vh;
+    }
+
+    .service-container {
+        max-width: 800px;
+        margin: 2rem auto;
+        padding: 2rem;
+    }
+
+    .page-title {
+        font-size: 2rem;
+        font-weight: 400;
+        color: var(--espresso);
+        margin-bottom: 1rem;
+        text-align: center;
+        letter-spacing: 0.02em;
+        position: relative;
+    }
+
+    .page-title::after {
+        content: '✉️';
+        margin-left: 0.5rem;
+        opacity: 0.8;
+    }
+
+    .file-info {
+        background: var(--cream-white);
+        border: 1px solid rgba(139, 69, 19, 0.15);
+        border-radius: 8px;
+        padding: 1.2rem 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 2px 6px var(--soft-shadow);
+        position: relative;
+    }
+
+    .file-info::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--coffee-medium);
+        border-radius: 8px 8px 0 0;
+    }
+
+    .file-info-label {
+        font-size: 0.9rem;
+        color: var(--mocha);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.3rem;
+        font-weight: 500;
+    }
+
+    .file-name {
+        font-size: 1.1rem;
+        color: var(--espresso);
+        font-weight: 500;
+    }
+
+    .form-section {
+        background: var(--cream-white);
+        border: 1px solid rgba(139, 69, 19, 0.1);
+        border-radius: 12px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 2px 12px var(--soft-shadow);
+    }
+
+    .form-group {
+        margin-bottom: 1.8rem;
+    }
+
+    .form-group:last-child {
+        margin-bottom: 0;
+    }
+
+    .form-label {
+        display: block;
+        font-weight: 500;
+        color: var(--coffee-dark);
+        margin-bottom: 0.8rem;
+        font-size: 0.95rem;
+    }
+
+    .form-input {
+        width: 100%;
+        max-width: 400px;
+        padding: 0.8rem 1rem;
+        border: 1px solid var(--latte);
+        border-radius: 6px;
+        background: var(--coffee-milk);
+        color: var(--espresso);
+        font-family: inherit;
+        font-size: 0.95rem;
+        transition: all 0.2s ease;
+    }
+
+    .form-input:focus {
+        outline: none;
+        border-color: var(--coffee-medium);
+        background: var(--cream-white);
+        box-shadow: 0 0 0 2px rgba(205, 133, 63, 0.2);
+    }
+
+    .form-textarea {
+        width: 100%;
+        padding: 1rem;
+        border: 1px solid var(--latte);
+        border-radius: 6px;
+        background: var(--coffee-milk);
+        color: var(--espresso);
+        font-family: inherit;
+        font-size: 0.95rem;
+        resize: vertical;
+        min-height: 120px;
+        transition: all 0.2s ease;
+    }
+
+    .form-textarea:focus {
+        outline: none;
+        border-color: var(--coffee-medium);
+        background: var(--cream-white);
+        box-shadow: 0 0 0 2px rgba(205, 133, 63, 0.2);
+    }
+
+    .form-textarea::placeholder {
+        color: var(--mocha);
+        opacity: 0.7;
+        font-style: italic;
+    }
+
+    .radio-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.8rem;
+        margin-top: 0.8rem;
+    }
+
+    .radio-option {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.8rem 1rem;
+        background: var(--coffee-milk);
+        border: 1px solid rgba(139, 69, 19, 0.15);
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .radio-option:hover {
+        background: var(--coffee-cream);
+        border-color: var(--coffee-medium);
+    }
+
+    .radio-option input[type="radio"] {
+        margin: 0;
+        accent-color: var(--coffee-medium);
+    }
+
+    .radio-option label {
+        margin: 0;
+        font-weight: 400;
+        color: var(--espresso);
+        cursor: pointer;
+        flex: 1;
+    }
+
+    .radio-option:has(input[type="radio"]:checked) {
+        background: var(--coffee-cream);
+        border-color: var(--coffee-medium);
+        box-shadow: 0 0 0 1px rgba(205, 133, 63, 0.3);
+    }
+
+    .submit-button {
+        background: var(--coffee-medium);
+        color: var(--cream-white);
+        border: none;
+        padding: 1rem 2.5rem;
+        border-radius: 6px;
+        font-weight: 500;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-family: inherit;
+        box-shadow: 0 2px 6px var(--soft-shadow);
+        display: block;
+        margin: 0 auto;
+    }
+
+    .submit-button:hover {
+        background: var(--coffee-dark);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px var(--soft-shadow);
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        background: var(--coffee-cream);
+        color: var(--espresso);
+        text-decoration: none;
+        padding: 0.7rem 1.5rem;
+        border-radius: 6px;
+        font-weight: 500;
+        font-size: 0.9rem;
+        transition: all 0.2s ease;
+        box-shadow: 0 1px 4px var(--soft-shadow);
+        border: 1px solid rgba(139, 69, 19, 0.2);
+    }
+
+    .back-link:hover {
+        background: var(--latte);
+        text-decoration: none;
+        color: var(--espresso);
+        transform: translateY(-1px);
+        box-shadow: 0 2px 6px var(--soft-shadow);
+    }
+
+    .section-divider {
+        height: 1px;
+        background: linear-gradient(90deg, transparent, var(--latte), transparent);
+        margin: 2rem 0;
+    }
+
+    @media (max-width: 768px) {
+        .service-container {
+            padding: 1.5rem;
+            margin: 1rem auto;
+        }
+
+        .form-section {
+            padding: 1.5rem;
+        }
+
+        .page-title {
+            font-size: 1.6rem;
+        }
+
+        .form-input {
+            max-width: 100%;
+        }
+
+        .radio-group {
+            gap: 0.6rem;
+        }
+
+        .submit-button {
+            width: 100%;
+            padding: 1rem;
+        }
+    }
+</style>
+
+<div class="service-container">
+    <h1 class="page-title">Custom Service Request</h1>
+    
+    <div class="file-info">
+        <div class="file-info-label">File:</div>
+        <div class="file-name">{{ file.original_name }}</div>
+    </div>
+    
+    <div class="form-section">
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label class="form-label" for="email">Your Email:</label>
+                <input type="email" 
+                       name="email" 
+                       id="email" 
+                       class="form-input" 
+                       required
+                       placeholder="your.email@example.com">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="description">What would you like us to do with your file?</label>
+                <textarea name="description" 
+                          id="description"
+                          class="form-textarea"
+                          rows="5" 
+                          placeholder="Describe what modifications you need... For example: convert to Word format, extract specific pages, resize images, etc."
+                          required></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">How would you like to receive your file?</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" name="delivery_method" value="pickup" id="pickup" required>
+                        <label for="pickup">📍 Pick up from cafe</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" name="delivery_method" value="email" id="email_delivery" required>
+                        <label for="email_delivery">✉️ Send via email</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section-divider"></div>
+            
+            <button type="submit" class="submit-button">
+                Submit Request
+            </button>
+        </form>
+    </div>
+    
+    <div style="text-align: center;">
+        <a class="back-link" href="{% url 'options' file.id %}">
+            ← Back to File Options
+        </a>
+    </div>
+</div>
+{% endblock %}

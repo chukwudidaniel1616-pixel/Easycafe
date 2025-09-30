@@ -1,0 +1,15 @@
+{% extends 'pdf_app/base.html' %}
+{% block title %}Images to PDF{% endblock %}
+{% block content %}
+<h1>Convert Images to PDF</h1>
+<div class="table-wrapper">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <p>Select multiple images:</p>
+        <input type="file" name="images" multiple accept="image/*" required>
+        <br><br>
+        <button type="submit" class="button">Convert to PDF</button>
+    </form>
+</div>
+<p><a class="button button-secondary" href="{% url 'home' %}">← Back to Home</a></p>
+{% endblock %}

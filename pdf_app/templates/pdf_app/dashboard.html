@@ -1,0 +1,473 @@
+{% extends 'pdf_app/base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<style>
+    :root {
+        --coffee-dark: #8B4513;
+        --coffee-medium: #CD853F;
+        --coffee-light: #DEB887;
+        --coffee-cream: #F5F5DC;
+        --coffee-milk: #FFF8DC;
+        --mocha: #A0522D;
+        --latte: #D2B48C;
+        --espresso: #704214;
+        --cream-white: #FFFEF7;
+        --soft-shadow: rgba(139, 69, 19, 0.1);
+    }
+
+    body {
+        background: linear-gradient(135deg, var(--cream-white) 0%, var(--coffee-milk) 100%);
+        font-family: 'Georgia', 'Times New Roman', serif;
+        min-height: 100vh;
+    }
+    
+    .dashboard-container {
+        padding: 2rem;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+    
+    .dashboard-title {
+        font-size: 2.2rem;
+        font-weight: 400;
+        color: var(--espresso);
+        margin-bottom: 2rem;
+        text-align: center;
+        letter-spacing: 0.02em;
+        position: relative;
+    }
+    
+    .dashboard-title::after {
+        content: '☕';
+        margin-left: 0.5rem;
+        opacity: 0.7;
+    }
+    
+    .dashboard-grid {
+        display: flex;
+        gap: 2rem;
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+    
+    .stats-sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 1.2rem;
+        min-width: 220px;
+    }
+    
+    .stat-card {
+        background: var(--cream-white);
+        border: 1px solid rgba(139, 69, 19, 0.15);
+        border-radius: 12px;
+        padding: 1.8rem 1.4rem;
+        text-align: center;
+        box-shadow: 0 2px 8px var(--soft-shadow);
+        transition: all 0.2s ease;
+        position: relative;
+    }
+    
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 30px;
+        height: 3px;
+        background: var(--coffee-medium);
+        border-radius: 0 0 6px 6px;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px var(--soft-shadow);
+    }
+    
+    .stat-number {
+        font-size: 2.4rem;
+        font-weight: 300;
+        color: var(--coffee-dark);
+        margin-bottom: 0.4rem;
+        font-family: 'Georgia', serif;
+    }
+    
+    .stat-label {
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: var(--mocha);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+    }
+    
+    .main-content {
+        flex: 1;
+        min-width: 320px;
+    }
+    
+    .section {
+        background: var(--cream-white);
+        border-radius: 12px;
+        box-shadow: 0 2px 12px var(--soft-shadow);
+        margin-bottom: 1.8rem;
+        overflow: hidden;
+        border: 1px solid rgba(139, 69, 19, 0.1);
+    }
+    
+    .section-header {
+        background: var(--coffee-milk);
+        padding: 1.2rem 1.8rem;
+        border-bottom: 1px solid rgba(139, 69, 19, 0.15);
+    }
+    
+    .section-title {
+        font-size: 1.3rem;
+        font-weight: 400;
+        color: var(--espresso);
+        margin: 0;
+        letter-spacing: 0.02em;
+    }
+    
+    .section-content {
+        padding: 1.8rem;
+    }
+    
+    .upload-form {
+        display: flex;
+        flex-direction: column;
+        gap: 1.2rem;
+        max-width: 480px;
+    }
+    
+    .form-label {
+        font-weight: 500;
+        color: var(--coffee-dark);
+        font-size: 0.95rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .file-input-wrapper {
+        position: relative;
+        border: 2px dashed var(--latte);
+        border-radius: 8px;
+        background: var(--coffee-milk);
+        padding: 2rem;
+        text-align: center;
+        transition: all 0.2s ease;
+        cursor: pointer;
+    }
+    
+    .file-input-wrapper:hover {
+        border-color: var(--coffee-medium);
+        background: var(--coffee-cream);
+    }
+    
+    .file-input-wrapper input[type="file"] {
+        position: absolute;
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+    }
+    
+    .file-input-text {
+        color: var(--mocha);
+        font-weight: 400;
+        font-size: 0.95rem;
+    }
+    
+    .upload-button {
+        background: var(--coffee-medium);
+        color: var(--cream-white);
+        border: none;
+        padding: 0.9rem 2rem;
+        border-radius: 6px;
+        font-weight: 500;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-family: inherit;
+        box-shadow: 0 2px 4px var(--soft-shadow);
+    }
+    
+    .upload-button:hover {
+        background: var(--coffee-dark);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px var(--soft-shadow);
+    }
+    
+    .table-container {
+        overflow-x: auto;
+        border-radius: 8px;
+        border: 1px solid rgba(139, 69, 19, 0.15);
+    }
+    
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background: var(--cream-white);
+        font-size: 0.9rem;
+    }
+    
+    thead {
+        background: var(--coffee-cream);
+    }
+    
+    th {
+        padding: 1rem 1.2rem;
+        text-align: left;
+        font-weight: 500;
+        color: var(--espresso);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        border-bottom: 1px solid rgba(139, 69, 19, 0.2);
+    }
+    
+    td {
+        padding: 1rem 1.2rem;
+        border-bottom: 1px solid rgba(139, 69, 19, 0.08);
+        color: var(--coffee-dark);
+        font-weight: 400;
+    }
+    
+    tbody tr {
+        transition: background-color 0.15s ease;
+    }
+    
+    tbody tr:hover {
+        background: var(--coffee-milk);
+    }
+    
+    .action-button {
+        background: var(--coffee-medium);
+        color: var(--cream-white);
+        text-decoration: none;
+        padding: 0.6rem 1.2rem;
+        border-radius: 5px;
+        font-weight: 500;
+        font-size: 0.85rem;
+        transition: all 0.2s ease;
+        display: inline-block;
+        box-shadow: 0 1px 3px var(--soft-shadow);
+    }
+    
+    .action-button:hover {
+        background: var(--coffee-dark);
+        transform: translateY(-1px);
+        text-decoration: none;
+        color: var(--cream-white);
+        box-shadow: 0 2px 6px var(--soft-shadow);
+    }
+    
+    .status-pill {
+        padding: 0.4rem 0.8rem;
+        border-radius: 12px;
+        font-weight: 500;
+        font-size: 0.75rem;
+        text-transform: capitalize;
+        letter-spacing: 0.02em;
+        display: inline-block;
+    }
+    
+    .status-pill.pending {
+        background: #FFF4E6;
+        color: var(--mocha);
+        border: 1px solid var(--latte);
+    }
+    
+    .status-pill.processing {
+        background: var(--coffee-cream);
+        color: var(--espresso);
+        border: 1px solid var(--coffee-medium);
+    }
+    
+    .status-pill.completed {
+        background: #F0F8E8;
+        color: #2F5233;
+        border: 1px solid #90C695;
+    }
+    
+    .empty-state {
+        text-align: center;
+        color: var(--mocha);
+        font-style: italic;
+        padding: 2.5rem 1.5rem !important;
+        background: var(--coffee-milk);
+        font-weight: 300;
+    }
+    
+    .date-text {
+        color: var(--mocha);
+        font-size: 0.85rem;
+        font-weight: 400;
+    }
+    
+    .filename {
+        font-weight: 500;
+        color: var(--espresso);
+    }
+    
+    @media (max-width: 768px) {
+        .dashboard-container {
+            padding: 1.2rem;
+        }
+        
+        .dashboard-grid {
+            flex-direction: column;
+        }
+        
+        .stats-sidebar {
+            flex-direction: row;
+            min-width: auto;
+            overflow-x: auto;
+            gap: 1rem;
+        }
+        
+        .stat-card {
+            min-width: 160px;
+            flex-shrink: 0;
+            padding: 1.4rem 1rem;
+        }
+        
+        .section-content {
+            padding: 1.4rem;
+        }
+        
+        .dashboard-title {
+            font-size: 1.8rem;
+        }
+    }
+</style>
+
+<div class="dashboard-container">
+    <h1 class="dashboard-title">Your Dashboard</h1>
+    
+    <div class="dashboard-grid">
+        <div class="stats-sidebar">
+            <div class="stat-card">
+                <div class="stat-number">{{ files|length }}</div>
+                <div class="stat-label">Total Files</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ requests|length }}</div>
+                <div class="stat-label">Active Requests</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ requests|dictsort:'created_at'|length }}</div>
+                <div class="stat-label">Requests (All)</div>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="section" id="upload">
+                <div class="section-header">
+                    <h2 class="section-title">Upload Files</h2>
+                </div>
+                <div class="section-content">
+                    <form method="post" action="{% url 'upload' %}" enctype="multipart/form-data" class="upload-form">
+                        {% csrf_token %}
+                        <div>
+                            <div class="form-label">Choose a file to upload:</div>
+                            <div class="file-input-wrapper">
+                                <input type="file" name="file" accept=".pdf,image/*" required>
+                                <div class="file-input-text">
+                                    Click to select PDF or image files
+                                </div>
+                            </div>
+                        </div>
+                        <button class="upload-button" type="submit">
+                            Upload File
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="section" id="files">
+                <div class="section-header">
+                    <h2 class="section-title">Your Files</h2>
+                </div>
+                <div class="section-content">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>File Name</th>
+                                    <th>Uploaded</th>
+                                    <th>Expires</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for f in files %}
+                                <tr>
+                                    <td>
+                                        <span class="filename">{{ f.original_name }}</span>
+                                    </td>
+                                    <td class="date-text">{{ f.uploaded_at }}</td>
+                                    <td class="date-text">{{ f.expires_at }}</td>
+                                    <td>
+                                        <div class="action-group">
+                                            <a class="action-button" href="{% url 'options' f.id %}">Open</a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="empty-state">
+                                        No files yet. Upload your first file above!
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section" id="requests">
+                <div class="section-header">
+                    <h2 class="section-title">Service Requests</h2>
+                </div>
+                <div class="section-content">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>File</th>
+                                    <th>Description</th>
+                                    <th>Status</th>
+                                    <th>Created</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for r in requests %}
+                                <tr>
+                                    <td>
+                                        <span class="filename">{{ r.file.original_name }}</span>
+                                    </td>
+                                    <td>{{ r.description }}</td>
+                                    <td>
+                                        <span class="status-pill {{ r.status|lower }}">{{ r.status }}</span>
+                                    </td>
+                                    <td class="date-text">{{ r.created_at }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="empty-state">
+                                        No service requests yet.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

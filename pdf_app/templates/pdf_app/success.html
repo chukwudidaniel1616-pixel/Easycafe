@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Success</title>
+    <style>
+        :root {
+            --coffee-dark: #8B4513;
+            --coffee-medium: #CD853F;
+            --coffee-light: #DEB887;
+            --coffee-cream: #F5F5DC;
+            --coffee-milk: #FFF8DC;
+            --mocha: #A0522D;
+            --latte: #D2B48C;
+            --espresso: #704214;
+            --cream-white: #FFFEF7;
+            --soft-shadow: rgba(139, 69, 19, 0.1);
+            --success-light: #F0F8E8;
+            --success-dark: #2F5233;
+        }
+
+        body { 
+            font-family: 'Georgia', 'Times New Roman', serif; 
+            max-width: 600px; 
+            margin: 0 auto; 
+            padding: 2rem; 
+            background: linear-gradient(135deg, var(--cream-white) 0%, var(--coffee-milk) 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .success-container {
+            width: 100%;
+            text-align: center;
+        }
+
+        .success-card {
+            background: var(--success-light);
+            border: 1px solid #90C695;
+            padding: 2.5rem 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 12px var(--soft-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .success-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #90C695, #2F5233);
+            border-radius: 12px 12px 0 0;
+        }
+
+        .success-title {
+            font-size: 2rem;
+            font-weight: 400;
+            color: var(--success-dark);
+            margin-bottom: 1rem;
+            letter-spacing: 0.02em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+        }
+
+        .success-emoji {
+            font-size: 2.5rem;
+            animation: bounce 1s ease-in-out;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-10px);
+            }
+            60% {
+                transform: translateY(-5px);
+            }
+        }
+
+        .success-message {
+            font-size: 1.1rem;
+            color: var(--success-dark);
+            line-height: 1.6;
+            font-weight: 400;
+            margin: 0;
+        }
+
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .coffee-button {
+            background: var(--coffee-medium);
+            color: var(--cream-white);
+            padding: 1rem 2rem;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.2s ease;
+            box-shadow: 0 3px 8px var(--soft-shadow);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            min-width: 200px;
+            justify-content: center;
+        }
+
+        .coffee-button:hover {
+            background: var(--coffee-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px var(--soft-shadow);
+            text-decoration: none;
+            color: var(--cream-white);
+        }
+
+        .coffee-button.secondary {
+            background: var(--coffee-cream);
+            color: var(--espresso);
+            border: 1px solid rgba(139, 69, 19, 0.2);
+        }
+
+        .coffee-button.secondary:hover {
+            background: var(--latte);
+            color: var(--espresso);
+        }
+
+        .decorative-element {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background: rgba(144, 198, 149, 0.1);
+            border-radius: 50%;
+            top: -30px;
+            right: -30px;
+        }
+
+        .coffee-beans {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            font-size: 1.5rem;
+            opacity: 0.3;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1.5rem;
+            }
+
+            .success-card {
+                padding: 2rem 1.5rem;
+            }
+
+            .success-title {
+                font-size: 1.6rem;
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .success-emoji {
+                font-size: 2rem;
+            }
+
+            .success-message {
+                font-size: 1rem;
+            }
+
+            .coffee-button {
+                min-width: auto;
+                width: 100%;
+            }
+
+            .coffee-beans {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="coffee-beans">☕</div>
+    
+    <div class="success-container">
+        <div class="success-card">
+            <div class="decorative-element"></div>
+            <h1 class="success-title">
+                <span class="success-emoji">✅</span>
+                Request Submitted Successfully!
+            </h1>
+            <p class="success-message">
+                We've received your service request. Our team will process it and contact you soon via your preferred method.
+            </p>
+        </div>
+        
+        <div class="button-group">
+            <a href="{% url 'home' %}" class="coffee-button">
+                📁 Upload Another File
+            </a>
+            <a href="{% url 'dashboard' %}" class="coffee-button secondary">
+                📊 Go to Dashboard
+            </a>
+        </div>
+    </div>
+</body>
+</html>
