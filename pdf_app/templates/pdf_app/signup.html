@@ -1,12 +1,106 @@
 {% extends 'pdf_app/base.html' %}
 {% block title %}Sign Up{% endblock %}
 {% block content %}
-<h1>Create your account</h1>
-<div class="table-wrapper" style="padding: 1rem;">
-    <form method="post">
+<style>
+    .signup-container {
+        max-width: 400px;
+        margin: 3rem auto;
+        background: #FFFEF7;
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(139, 69, 19, 0.1);
+        border: 1px solid rgba(139, 69, 19, 0.1);
+    }
+    .signup-title {
+        text-align: center;
+        color: #704214;
+        font-size: 1.8rem;
+        margin-bottom: 1.5rem;
+        font-weight: 400;
+    }
+    .signup-title::after {
+        content: '📝';
+        margin-left: 0.5rem;
+        opacity: 0.8;
+    }
+    .signup-form input {
+        width: 100%;
+        padding: 0.8rem;
+        margin: 0.5rem 0;
+        border: 1px solid #D2B48C;
+        border-radius: 6px;
+        background: #FFF8DC;
+        font-family: inherit;
+        box-sizing: border-box;
+    }
+    .signup-form input:focus {
+        outline: none;
+        border-color: #CD853F;
+        background: #FFFEF7;
+    }
+    .signup-form label {
+        color: #8B4513;
+        font-weight: 500;
+        font-size: 0.9rem;
+    }
+    .signup-form p {
+        margin-bottom: 1rem;
+    }
+    .signup-form .helptext {
+        display: block;
+        font-size: 0.75rem;
+        color: #A0826D;
+        margin-top: 0.3rem;
+        line-height: 1.4;
+    }
+    .signup-form .errorlist {
+        list-style: none;
+        padding: 0;
+        margin: 0.3rem 0;
+        color: #C1440E;
+        font-size: 0.85rem;
+    }
+    .signup-button {
+        width: 100%;
+        background: #CD853F;
+        color: #FFFEF7;
+        border: none;
+        padding: 1rem;
+        border-radius: 6px;
+        font-weight: 500;
+        margin-top: 1rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .signup-button:hover {
+        background: #8B4513;
+        transform: translateY(-1px);
+    }
+    .login-link {
+        text-align: center;
+        margin-top: 1.5rem;
+        color: #8B4513;
+        font-size: 0.9rem;
+    }
+    .login-link a {
+        color: #CD853F;
+        text-decoration: none;
+        font-weight: 500;
+    }
+    .login-link a:hover {
+        text-decoration: underline;
+    }
+</style>
+
+<div class="signup-container">
+    <h1 class="signup-title">Create your account</h1>
+    <form method="post" class="signup-form">
         {% csrf_token %}
         {{ form.as_p }}
-        <button type="submit" class="button">Sign Up</button>
+        <button type="submit" class="signup-button">Sign Up</button>
     </form>
+    <div class="login-link">
+        Already have an account? <a href="{% url 'login' %}">Login here</a>
+    </div>
 </div>
-{% endblock %} 
+{% endblock %}

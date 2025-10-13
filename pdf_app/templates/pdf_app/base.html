@@ -476,6 +476,7 @@
             <ul class="nav-links">
                 <li><a href="{% url 'home' %}"><i class="fas fa-home"></i> Home</a></li>
                 <li><a href="{% url 'upload' %}"><i class="fas fa-cloud-upload-alt"></i> Upload</a></li>
+                <li><a href="{% url 'img_to_pdf' %}"><i class="fas fa-images"></i> Images to PDF</a></li>
                 <li><a href="{% url 'merge' %}"><i class="fas fa-layer-group"></i> Merge</a></li>
                 {% if user.is_authenticated %}
                     <li><a href="{% url 'dashboard' %}"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>

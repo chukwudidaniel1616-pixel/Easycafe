@@ -1,4 +1,4 @@
-pip install reportlab
-pip install python-docx
-pip install pdf2image
-pip install Pillow
+reportlab
+python-docx
+pdf2image
+Pillow

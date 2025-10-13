@@ -39,25 +39,27 @@ def split_pdf(pdf_file_path, start_page, end_page):
 
 
 def pdf_to_docx(pdf_file_path):
-    """Convert PDF (by path) to DOCX; returns temp .docx file path (basic text extraction)."""
+    """Convert PDF (by path) to DOCX; returns temp .docx file path or None if no text is found."""
     import re
     reader = PdfReader(pdf_file_path)
     doc = Document()
+    total_text_found = ""
 
     for page_num, page in enumerate(reader.pages):
         try:
             text = page.extract_text()
             if text and text.strip():
                 clean_text = re.sub(r'[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]', '', text)
+                total_text_found += clean_text
                 if clean_text.strip():
                     doc.add_paragraph(clean_text)
-            else:
-                doc.add_paragraph(f"[Page {page_num + 1}: No extractable text found]")
         except Exception:
-            doc.add_paragraph(f"[Page {page_num + 1}: Error extracting text]")
+            # Silently ignore pages that fail to extract, but don't stop the process
+            pass
 
-    if len(doc.paragraphs) == 0:
-        doc.add_paragraph("No text content could be extracted from this PDF file.")
+    # If no text was found across all pages, return None to indicate failure
+    if not total_text_found.strip():
+        return None
 
     with tempfile.NamedTemporaryFile(delete=False, suffix='.docx') as tmp:
         doc.save(tmp.name)
@@ -78,6 +80,7 @@ def images_to_pdf(image_file_paths, output_filename='images.pdf'):
     with tempfile.NamedTemporaryFile(delete=False, suffix='.pdf') as tmp:
         if images:
             images[0].save(tmp, format='PDF', save_all=True, append_images=images[1:])
+        # Get the path before the file is closed by the 'with' statement
         tmp_path = tmp.name
 
     # Close PIL images
@@ -87,4 +90,25 @@ def images_to_pdf(image_file_paths, output_filename='images.pdf'):
         except Exception:
             pass
 
+    return tmp_path
+
+
+def rotate_pdf_pages(pdf_file_path, rotation):
+    """Rotate all pages in a PDF and return a temporary file path."""
+    try:
+        from PyPDF2 import PdfReader, PdfWriter
+    except ImportError:
+        raise RuntimeError("PyPDF2 is required for PDF rotation.")
+
+    reader = PdfReader(pdf_file_path)
+    writer = PdfWriter()
+
+    for page in reader.pages:
+        rotated_page = page.rotate(rotation)
+        writer.add_page(rotated_page)
+
+    with tempfile.NamedTemporaryFile(delete=False, suffix='.pdf') as tmp:
+        writer.write(tmp)
+        tmp_path = tmp.name
+    
     return tmp_path

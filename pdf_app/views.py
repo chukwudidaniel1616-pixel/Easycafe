@@ -12,7 +12,8 @@ from django.views.decorators.cache import never_cache
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import login as auth_login
 from .models import UploadedFile, ServiceRequest
-from .pdf_utils import merge_pdfs, split_pdf, pdf_to_docx, images_to_pdf
+from .pdf_utils import merge_pdfs, split_pdf, pdf_to_docx, images_to_pdf, rotate_pdf_pages
+from .utils import temp_file_response
 import tempfile
 
 def home(request):
@@ -158,35 +159,25 @@ def merge_view(request):
                 return render(request, 'pdf_app/merge.html')
         
         try:
-            # Save files temporarily
-            temp_files = []
-            for file in uploaded_files:
-                temp_file = UploadedFile.objects.create(
-                    file=file,
-                    original_name=file.name,
-                    expires_at=timezone.now() + timedelta(hours=1)  # Shorter expiry for temp files
-                )
-                temp_files.append(temp_file.file.path)
+            # Use a temporary directory to handle uploaded files
+            with tempfile.TemporaryDirectory() as temp_dir:
+                temp_paths = []
+                for file in uploaded_files:
+                    temp_path = os.path.join(temp_dir, file.name)
+                    with open(temp_path, 'wb+') as destination:
+                        for chunk in file.chunks():
+                            destination.write(chunk)
+                    temp_paths.append(temp_path)
+                
+                # Merge PDFs
+                merged_file_path = merge_pdfs(temp_paths, 'merged_document.pdf')
             
-            # Merge PDFs
-            merged_file_path = merge_pdfs(temp_files, 'merged_document.pdf')
-            
-            # Return merged file
-            with open(merged_file_path, 'rb') as merged_file:
-                response = HttpResponse(merged_file.read(), content_type='application/pdf')
-                response['Content-Disposition'] = 'attachment; filename="merged_document.pdf"'
-                return response
+                with temp_file_response(merged_file_path, 'merged_document.pdf') as response:
+                    return response
                 
         except Exception as e:
             messages.error(request, f'Error merging PDFs: {str(e)}')
             return render(request, 'pdf_app/merge.html')
-        finally:
-            # Cleanup temp files
-            try:
-                if 'merged_file_path' in locals() and os.path.exists(merged_file_path):
-                    os.remove(merged_file_path)
-            except:
-                pass
     
     return render(request, 'pdf_app/merge.html')
 
@@ -213,10 +204,8 @@ def split_view(request, file_id):
             # Split PDF
             split_file_path = split_pdf(file_obj.file.path, start_page, end_page)
             
-            # Return split file
-            with open(split_file_path, 'rb') as split_file:
-                response = HttpResponse(split_file.read(), content_type='application/pdf')
-                response['Content-Disposition'] = f'attachment; filename="split_{file_obj.original_name}"'
+            # Serve and clean up the temporary file
+            with temp_file_response(split_file_path, f"split_{file_obj.original_name}") as response:
                 return response
                 
         except ValueError:
@@ -225,13 +214,6 @@ def split_view(request, file_id):
         except Exception as e:
             messages.error(request, f'Error splitting PDF: {str(e)}')
             return render(request, 'pdf_app/split.html', {'file': file_obj})
-        finally:
-            # Cleanup temp files
-            try:
-                if 'split_file_path' in locals() and os.path.exists(split_file_path):
-                    os.remove(split_file_path)
-            except:
-                pass
     
     return render(request, 'pdf_app/split.html', {'file': file_obj})
 
@@ -242,27 +224,24 @@ def pdf_to_docx_view(request, file_id):
     try:
         # Convert PDF to DOCX
         docx_file_path = pdf_to_docx(file_obj.file.path)
+
+        # If conversion returns None, it means no text was found.
+        if docx_file_path is None:
+            return render(request, 'pdf_app/error.html', {
+                'error_message': 'Could not extract any text from the PDF.',
+                'file': file_obj
+            })
         
-        # Return DOCX file
-        with open(docx_file_path, 'rb') as docx_file:
-            response = HttpResponse(
-                docx_file.read(),
-                content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-            )
-            docx_filename = os.path.splitext(file_obj.original_name)[0] + '.docx'
-            response['Content-Disposition'] = f'attachment; filename="{docx_filename}"'
+        docx_filename = os.path.splitext(file_obj.original_name)[0] + '.docx'
+        content_type = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        
+        # Serve and clean up the temporary file
+        with temp_file_response(docx_file_path, docx_filename, content_type) as response:
             return response
             
     except Exception as e:
         messages.error(request, f'Error converting PDF to DOCX: {str(e)}')
         return redirect('options', file_id=file_id)
-    finally:
-        # Cleanup temp files
-        try:
-            if 'docx_file_path' in locals() and os.path.exists(docx_file_path):
-                os.remove(docx_file_path)
-        except:
-            pass
 
 @login_required
 def img_to_pdf_view(request):
@@ -281,35 +260,25 @@ def img_to_pdf_view(request):
                 return render(request, 'pdf_app/img_to_pdf.html')
         
         try:
-            # Save images temporarily
-            temp_files = []
-            for file in uploaded_files:
-                temp_file = UploadedFile.objects.create(
-                    file=file,
-                    original_name=file.name,
-                    expires_at=timezone.now() + timedelta(hours=1)
-                )
-                temp_files.append(temp_file.file.path)
-            
-            # Convert images to PDF
-            pdf_file_path = images_to_pdf(temp_files, 'images_to_pdf.pdf')
-            
-            # Return PDF file
-            with open(pdf_file_path, 'rb') as pdf_file:
-                response = HttpResponse(pdf_file.read(), content_type='application/pdf')
-                response['Content-Disposition'] = 'attachment; filename="images_to_pdf.pdf"'
-                return response
+            # Use a temporary directory to handle uploaded files
+            with tempfile.TemporaryDirectory() as temp_dir:
+                temp_paths = []
+                for file in uploaded_files:
+                    temp_path = os.path.join(temp_dir, file.name)
+                    with open(temp_path, 'wb+') as destination:
+                        for chunk in file.chunks():
+                            destination.write(chunk)
+                    temp_paths.append(temp_path)
+
+                # Convert images to PDF
+                pdf_file_path = images_to_pdf(temp_paths, 'images_to_pdf.pdf')
                 
+                # Serve and clean up the temporary file
+                with temp_file_response(pdf_file_path, 'images_to_pdf.pdf') as response:
+                    return response
         except Exception as e:
             messages.error(request, f'Error converting images to PDF: {str(e)}')
             return render(request, 'pdf_app/img_to_pdf.html')
-        finally:
-            # Cleanup temp files
-            try:
-                if 'pdf_file_path' in locals() and os.path.exists(pdf_file_path):
-                    os.remove(pdf_file_path)
-            except:
-                pass
     
     return render(request, 'pdf_app/img_to_pdf.html')
 
@@ -327,45 +296,18 @@ def rotate_pages_view(request, file_id):
                 messages.error(request, 'Invalid rotation value. Choose 90, 180, or 270 degrees.')
                 return render(request, 'pdf_app/rotate.html', {'file': file_obj})
             
-            # Import PyPDF2 for rotation
-            try:
-                from PyPDF2 import PdfReader, PdfWriter
-            except ImportError:
-                messages.error(request, 'PDF rotation feature requires PyPDF2. Please install it.')
-                return redirect('options', file_id=file_id)
+            # Rotate PDF and get temporary file path
+            rotated_file_path = rotate_pdf_pages(file_obj.file.path, rotation)
+            rotated_filename = f"rotated_{file_obj.original_name}"
             
-            # Rotate PDF pages
-            reader = PdfReader(file_obj.file.path)
-            writer = PdfWriter()
-            
-            for page in reader.pages:
-                rotated_page = page.rotate(rotation)
-                writer.add_page(rotated_page)
-            
-            # Save rotated PDF
-            with tempfile.NamedTemporaryFile(delete=False, suffix='.pdf') as temp_file:
-                writer.write(temp_file)
-                temp_file_path = temp_file.name
-            
-            # Return rotated file
-            with open(temp_file_path, 'rb') as rotated_file:
-                response = HttpResponse(rotated_file.read(), content_type='application/pdf')
-                rotated_filename = f"rotated_{file_obj.original_name}"
-                response['Content-Disposition'] = f'attachment; filename="{rotated_filename}"'
+            # Serve and clean up the temporary file
+            with temp_file_response(rotated_file_path, rotated_filename) as response:
                 return response
-                
         except ValueError:
             messages.error(request, 'Invalid rotation value.')
             return render(request, 'pdf_app/rotate.html', {'file': file_obj})
         except Exception as e:
             messages.error(request, f'Error rotating PDF: {str(e)}')
             return render(request, 'pdf_app/rotate.html', {'file': file_obj})
-        finally:
-            # Cleanup temp files
-            try:
-                if 'temp_file_path' in locals() and os.path.exists(temp_file_path):
-                    os.remove(temp_file_path)
-            except:
-                pass
     
     return render(request, 'pdf_app/rotate.html', {'file': file_obj})
