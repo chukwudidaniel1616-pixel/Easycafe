@@ -1,6 +1,7 @@
 from PyPDF2 import PdfReader, PdfWriter
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import letter
+from reportlab.lib.utils import ImageReader
 from docx import Document
 from PIL import Image
 import io
@@ -12,9 +13,10 @@ def merge_pdfs(pdf_file_paths, output_filename='merged.pdf'):
     """Merge multiple PDF files given by paths and return temp file path."""
     writer = PdfWriter()
     for pdf_path in pdf_file_paths:
-        reader = PdfReader(pdf_path)
-        for page in reader.pages:
-            writer.add_page(page)
+        # Use a 'with' statement to ensure the reader is closed properly
+        with open(pdf_path, 'rb') as f:
+            reader = PdfReader(f)
+            writer.append_pages_from_reader(reader)
 
     with tempfile.NamedTemporaryFile(delete=False, suffix='.pdf') as tmp:
         writer.write(tmp)
@@ -70,27 +72,72 @@ def pdf_to_docx(pdf_file_path):
 
 def images_to_pdf(image_file_paths, output_filename='images.pdf'):
     """Convert images (by paths) to a single PDF; returns temp file path."""
-    images = []
-    for img_path in image_file_paths:
-        img = Image.open(img_path)
-        if img.mode != 'RGB':
-            img = img.convert('RGB')
-        images.append(img)
+    if not image_file_paths or not isinstance(image_file_paths, list):
+        raise ValueError("Input must be a list of image file paths")
 
-    with tempfile.NamedTemporaryFile(delete=False, suffix='.pdf') as tmp:
-        if images:
-            images[0].save(tmp, format='PDF', save_all=True, append_images=images[1:])
-        # Get the path before the file is closed by the 'with' statement
-        tmp_path = tmp.name
+    # Verify files exist
+    for path in image_file_paths:
+        if not os.path.exists(path):
+            raise FileNotFoundError(f"Image file not found: {path}")
 
-    # Close PIL images
-    for img in images:
-        try:
-            img.close()
-        except Exception:
-            pass
+    # Create temporary PDF
+    tmp_fd, tmp_path = tempfile.mkstemp(suffix='.pdf')
+    os.close(tmp_fd)  # Close file descriptor
 
-    return tmp_path
+    try:
+        # Create PDF canvas
+        c = canvas.Canvas(tmp_path, pagesize=letter)
+        
+        for img_path in image_file_paths:
+            try:
+                # Open and process image
+                img = Image.open(img_path)
+                
+                # Convert to RGB if necessary
+                if img.mode != 'RGB':
+                    img = img.convert('RGB')
+                
+                # Get image dimensions
+                img_width, img_height = img.size
+                
+                # Scale image to fit on page while maintaining aspect ratio
+                aspect = img_width / float(img_height)
+                if aspect > 1:
+                    # Landscape
+                    width = min(img_width, letter[0] - 40)
+                    height = width / aspect
+                else:
+                    # Portrait
+                    height = min(img_height, letter[1] - 40)
+                    width = height * aspect
+
+                # Center image on page
+                x = (letter[0] - width) / 2
+                y = (letter[1] - height) / 2
+
+                # Draw image
+                c.drawImage(ImageReader(img), x, y, width=width, height=height)
+                c.showPage()
+                
+                img.close()
+                
+            except Exception as e:
+                print(f"Error processing image {img_path}: {e}")
+                continue
+
+        c.save()
+        
+        # Verify PDF was created successfully
+        if os.path.getsize(tmp_path) == 0:
+            raise ValueError("Failed to create PDF - output file is empty")
+            
+        return tmp_path
+
+    except Exception as e:
+        # Clean up temporary file if something goes wrong
+        if os.path.exists(tmp_path):
+            os.unlink(tmp_path)
+        raise Exception(f"Failed to create PDF: {str(e)}")
 
 
 def rotate_pdf_pages(pdf_file_path, rotation):

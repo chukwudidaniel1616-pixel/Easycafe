@@ -172,8 +172,8 @@ def merge_view(request):
                 # Merge PDFs
                 merged_file_path = merge_pdfs(temp_paths, 'merged_document.pdf')
             
-                with temp_file_response(merged_file_path, 'merged_document.pdf') as response:
-                    return response
+                # Serve the file (cleanup happens automatically after response is sent)
+                return temp_file_response(merged_file_path, 'merged_document.pdf')
                 
         except Exception as e:
             messages.error(request, f'Error merging PDFs: {str(e)}')
@@ -204,9 +204,8 @@ def split_view(request, file_id):
             # Split PDF
             split_file_path = split_pdf(file_obj.file.path, start_page, end_page)
             
-            # Serve and clean up the temporary file
-            with temp_file_response(split_file_path, f"split_{file_obj.original_name}") as response:
-                return response
+            # Serve the file (cleanup happens automatically after response is sent)
+            return temp_file_response(split_file_path, f"split_{file_obj.original_name}")
                 
         except ValueError:
             messages.error(request, 'Page numbers must be valid integers.')
@@ -235,9 +234,8 @@ def pdf_to_docx_view(request, file_id):
         docx_filename = os.path.splitext(file_obj.original_name)[0] + '.docx'
         content_type = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
         
-        # Serve and clean up the temporary file
-        with temp_file_response(docx_file_path, docx_filename, content_type) as response:
-            return response
+        # Serve the file (cleanup happens automatically after response is sent)
+        return temp_file_response(docx_file_path, docx_filename, content_type)
             
     except Exception as e:
         messages.error(request, f'Error converting PDF to DOCX: {str(e)}')
@@ -273,9 +271,9 @@ def img_to_pdf_view(request):
                 # Convert images to PDF
                 pdf_file_path = images_to_pdf(temp_paths, 'images_to_pdf.pdf')
                 
-                # Serve and clean up the temporary file
-                with temp_file_response(pdf_file_path, 'images_to_pdf.pdf') as response:
-                    return response
+                # Serve the file (cleanup happens automatically after response is sent)
+                return temp_file_response(pdf_file_path, 'images_to_pdf.pdf')
+                
         except Exception as e:
             messages.error(request, f'Error converting images to PDF: {str(e)}')
             return render(request, 'pdf_app/img_to_pdf.html')
@@ -300,9 +298,9 @@ def rotate_pages_view(request, file_id):
             rotated_file_path = rotate_pdf_pages(file_obj.file.path, rotation)
             rotated_filename = f"rotated_{file_obj.original_name}"
             
-            # Serve and clean up the temporary file
-            with temp_file_response(rotated_file_path, rotated_filename) as response:
-                return response
+            # Serve the file (cleanup happens automatically after response is sent)
+            return temp_file_response(rotated_file_path, rotated_filename)
+            
         except ValueError:
             messages.error(request, 'Invalid rotation value.')
             return render(request, 'pdf_app/rotate.html', {'file': file_obj})
